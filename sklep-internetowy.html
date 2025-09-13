@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Sklep Nike - demo</title>
+<style>
+    /* === STYLES === */
+    :root {
+      --bg:#fff;
+      --text:#111;
+      --muted:#666;
+      --accent:#111;
+      --accent-2:#ff4500;
+      --card:#f8f8f8;
+      --glass:rgba(255,255,255,0.6);
+    }
+
+    body.dark {
+      --bg:#0b0b0b;
+      --text:#eee;
+      --muted:#aaa;
+      --accent:#fff;
+      --accent-2:#ff8c42;
+      --card:#111;
+      --glass:rgba(0,0,0,0.45);
+    }
+
+    * {
+      box-sizing:border-box;
+    }
+
+    body {
+      margin:0;
+      font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+      background:var(--bg);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+    }
+
+    /* TOP STICKY BAR */
+    .topbar {
+      position:sticky;
+      top:0;
+      z-index:200;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:12px 20px;
+      border-bottom:1px solid rgba(0,0,0,0.06);
+      background:linear-gradient(0deg, var(--bg), var(--bg));
+    }
+
+    .brand {
+      font-weight:700;
+      letter-spacing:2px;
+    }
+
+    .top-actions {
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+
+    .icon-btn {
+      background:transparent;
+      border:1px solid rgba(0,0,0,0.06);
+      padding:8px 10px;
+      border-radius:999px;
+      cursor:pointer;
+      color:var(--text);
+    }
+
+    .icon-btn:hover {
+      transform:translateY(-3px);
+      transition:0.15s;
+    }
+
+    .cart-badge {
+      display:inline-block;
+      min-width:20px;
+      text-align:center;
+      padding:2px 6px;
+      border-radius:12px;
+      background:var(--accent-2);
+      color:#fff;
+      font-weight:700;
+      margin-left:6px;
+      font-size:13px;
+    }
+
+    /* HERO */
+    .hero {
+      padding:36px 20px 10px;
+      text-align:center;
+    }
+
+    .hero h1 {
+      margin:0;
+      font-size:28px;
+    }
+
+    .hero p {
+      margin:6px 0 0;
+      color:var(--muted);
+    }
+
+    /* CONTROLS */
+    .controls {
+      max-width:1200px;
+      margin:18px auto;
+      padding:0 20px;
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:flex-end;
+    }
+
+    .controls input,
+    .controls select {
+      padding:8px 10px;
+      border-radius:8px;
+      border:1px solid #ddd;
+      background:var(--card);
+      color:var(--text);
+    }
+
+    /* PRODUCTS GRID */
+    .products-grid {
+      max-width:1200px;
+      margin:18px auto;
+      padding:0 20px 80px;
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+      gap:18px;
+    }
+
+    .card {
+      background:var(--card);
+      border-radius:12px;
+      padding:16px;
+      border:1px solid rgba(0,0,0,0.04);
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      justify-content:space-between;
+      transition:transform .18s ease, box-shadow .18s ease;
+    }
+
+    .card:hover {
+      transform:translateY(-6px);
+      box-shadow:0 10px 30px rgba(0,0,0,0.06);
+    }
+
+    .price {
+      font-weight:700;
+      color:var(--accent);
+    }
+
+    .meta {
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    .stars {
+      color:gold;
+      letter-spacing:2px;
+    }
+
+    .btn {
+      background:var(--accent);
+      color:#fff;
+      border:none;
+      padding:10px 12px;
+      border-radius:999px;
+      cursor:pointer;
+    }
+
+    .btn:hover {
+      opacity:0.95;
+      transform:translateY(-2px);
+    }
+
+    /* BOUNCE ANIMATION */
+    @keyframes bounce {
+      0%   { transform:translateY(0) }
+      30%  { transform:translateY(-12px) }
+      60%  { transform:translateY(0) }
+      100% { transform:translateY(0) }
+    }
+
+    /* CART PANEL */
+    #cart {
+      position:fixed;
+      top:0;
+      right:-420px;
+      width:380px;
+      height:100%;
+      background:var(--bg);
+      box-shadow:-10px 0 30px rgba(0,0,0,0.12);
+      padding:18px;
+      transition:right .35s cubic-bezier(.2,.9,.3,1);
+      z-index:300;
+      overflow:auto;
+      border-left:1px solid rgba(0,0,0,0.04);
+    }
+
+    #cart.open {
+      right:0;
+    }
+
+    #cart h3 {
+      margin:0 0 12px;
+    }
+
+    .cart-items {
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      margin-bottom:12px;
+    }
+
+    .cart-row {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      padding:8px;
+      border-radius:8px;
+      background:var(--card);
+    }
+
+    .cart-row small {
+      color:var(--muted);
+    }
+
+    .remove {
+      background:transparent;
+      border:none;
+      color:var(--accent-2);
+      cursor:pointer;
+    }
+
+    .cart-footer {
+      border-top:1px dashed rgba(0,0,0,0.06);
+      padding-top:12px;
+      margin-top:8px;
+    }
+
+    .checkout-btn {
+      width:100%;
+      padding:12px;
+      border-radius:8px;
+      background:var(--accent);
+      color:#fff;
+      border:none;
+      cursor:pointer;
+    }
+
+    /* MODAL */
+    .modal {
+      position:fixed;
+      left:50%;
+      top:16%;
+      transform:translateX(-50%);
+      background:var(--bg);
+      padding:12px 16px;
+      border-radius:10px;
+      box-shadow:0 8px 30px rgba(0,0,0,0.12);
+      z-index:400;
+      opacity:0;
+      transition:opacity .18s ease, transform .18s ease;
+    }
+
+    .modal.show {
+      opacity:1;
+      transform:translateX(-50%) translateY(4px);
+    }
+
+    .modal .ok {
+      background:var(--accent-2);
+      color:#fff;
+      padding:6px 10px;
+      border-radius:6px;
+      border:none;
+      cursor:pointer;
+    }
+
+    /* CHECKOUT */
+    .checkout {
+      max-width:900px;
+      margin:20px auto;
+      padding:18px;
+      border-radius:12px;
+      background:var(--card);
+    }
+
+    .checkout h2 {
+      margin-top:0;
+    }
+
+    .form-row {
+      display:flex;
+      gap:12px;
+      margin-bottom:10px;
+      flex-wrap:wrap;
+    }
+
+    .form-row input[type="text"],
+    .form-row input[type="email"],
+    select {
+      padding:10px;
+      border-radius:8px;
+      border:1px solid #ddd;
+      background:transparent;
+      color:var(--text);
+      min-width:180px;
+      flex:1;
+    }
+
+    .radio-row {
+      display:flex;
+      gap:12px;
+      align-items:center;
+      margin-bottom:10px;
+    }
+
+    .note {
+      color:var(--muted);
+      font-size:14px;
+      margin:6px 0;
+    }
+
+    .discount {
+      display:flex;
+      gap:8px;
+      align-items:center;
+      margin-bottom:8px;
+    }
+
+    .discount input {
+      padding:8px;
+      border-radius:8px;
+      border:1px solid #ddd;
+    }
+    
+    /* RESPONSIVE */
+    @media (max-width:700px) {
+      .controls {
+        justify-content:center;
+        flex-wrap:wrap;
+      }
+      #cart {
+        width:100%;
+        right:-100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP sticky bar -->
+  <div class="topbar">
+    <div class="brand">NIKE-DEMO</div>
+    <div class="top-actions">
+      <button class="icon-btn" id="darkToggle" title="Tryb ciemny/jasny">🌙</button>
+
+      <div style="display:flex;align-items:center">
+        <button class="icon-btn" id="openCartBtn" title="Koszyk">🛒</button>
+        <span class="cart-badge" id="cartCount">0</span>
+      </div>
+    </div>
+  </div>
+
+  <header class="hero">
+    <h1>Official Nike — demo</h1>
+    <p>Nowoczesny sklep (demo). Brak zdjęć — estetyczne karty produktów.</p>
+  </header>
+
+  <!-- controls -->
+  <div class="controls" aria-hidden="false">
+    <input id="search" placeholder="Szukaj produktów (nazwa/kategoria)..." />
+    <select id="sort">
+      <option value="default">Sortuj: domyślnie</option>
+      <option value="price-asc">Cena ↑</option>
+      <option value="price-desc">Cena ↓</option>
+      <option value="popularity">Popularność</option>
+    </select>
+  </div>
+
+  <!-- products grid -->
+  <section class="products-grid" id="products">
+    <!-- product example structure: data attributes for JS -->
+    <div class="card" data-name="Air Max" data-price="499" data-pop="95" data-cat="men">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h3 style="margin:0">Air Max</h3>
+          <div class="price">499 PLN</div>
+        </div>
+        <div class="meta">Buty • <span class="stars">★★★★★</span></div>
+        <div class="note">Popularność: 95</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn add">Dodaj do koszyka</button>
+        <button class="icon-btn" onclick="showDetails(event)" data-name="Air Max">Szczegóły</button>
+      </div>
+    </div>
+
+    <div class="card" data-name="Air Force 1" data-price="459" data-pop="88" data-cat="men">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h3 style="margin:0">Air Force 1</h3>
+          <div class="price">459 PLN</div>
+        </div>
+        <div class="meta">Buty • <span class="stars">★★★★☆</span></div>
+        <div class="note">Popularność: 88</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn add">Dodaj do koszyka</button>
+        <button class="icon-btn" onclick="showDetails(event)" data-name="Air Force 1">Szczegóły</button>
+      </div>
+    </div>
+
+    <div class="card" data-name="Bluza z kapturem" data-price="199" data-pop="72" data-cat="women">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h3 style="margin:0">Bluza z kapturem</h3>
+          <div class="price">199 PLN</div>
+        </div>
+        <div class="meta">Odzież • <span class="stars">★★★★★</span></div>
+        <div class="note">Popularność: 72</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn add">Dodaj do koszyka</button>
+        <button class="icon-btn" onclick="showDetails(event)" data-name="Bluza z kapturem">Szczegóły</button>
+      </div>
+    </div>
+
+    <div class="card" data-name="Spodnie sportowe" data-price="149" data-pop="60" data-cat="women">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h3 style="margin:0">Spodnie sportowe</h3>
+          <div class="price">149 PLN</div>
+        </div>
+        <div class="meta">Odzież • <span class="stars">★★★☆☆</span></div>
+        <div class="note">Popularność: 60</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn add">Dodaj do koszyka</button>
+        <button class="icon-btn" onclick="showDetails(event)" data-name="Spodnie sportowe">Szczegóły</button>
+      </div>
+    </div>
+
+    <div class="card" data-name="T-shirt Nike" data-price="99" data-pop="50" data-cat="kids">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h3 style="margin:0">T-shirt Nike</h3>
+          <div class="price">99 PLN</div>
+        </div>
+        <div class="meta">Dzieci • <span class="stars">★★★★☆</span></div>
+        <div class="note">Popularność: 50</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn add">Dodaj do koszyka</button>
+        <button class="icon-btn" onclick="showDetails(event)" data-name="T-shirt Nike">Szczegóły</button>
+      </div>
+    </div>
+
+    <div class="card" data-name="Czapka Nike" data-price="59" data-pop="30" data-cat="kids">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h3 style="margin:0">Czapka Nike</h3>
+          <div class="price">59 PLN</div>
+        </div>
+        <div class="meta">Dzieci • <span class="stars">★★★☆☆</span></div>
+        <div class="note">Popularność: 30</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn add">Dodaj do koszyka</button>
+        <button class="icon-btn" onclick="showDetails(event)" data-name="Czapka Nike">Szczegóły</button>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- modal small -->
+  <div id="modal" class="modal" role="status" aria-live="polite">
+    <div id="modal-text">Dodano do koszyka</div>
+  </div>
+
+  <!-- CART panel -->
+  <aside id="cart" aria-hidden="true">
+    <h3>Koszyk</h3>
+    <div class="cart-items" id="cartItems"></div>
+
+    <div class="cart-footer">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div class="meta">Suma produktów</div>
+          <div id="subtotal">0 PLN</div>
+        </div>
+        <div>
+          <div class="meta">Dostawa</div>
+          <div id="shipping">0 PLN</div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <div class="discount">
+          <input id="discountCode" placeholder="Kod rabatowy (np. NIKE20)" />
+          <button class="icon-btn" id="applyDiscount">Zastosuj</button>
+        </div>
+        <div class="meta" id="discountNote"></div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+        <div class="meta">Razem:</div>
+        <div id="grandTotal" style="font-weight:800">0 PLN</div>
+      </div>
+
+      <div style="margin-top:12px">
+        <label class="radio-row"><input type="radio" name="ship" value="kurier" checked> Kurier (15 PLN)</label>
+        <label class="radio-row"><input type="radio" name="ship" value="paczkomat"> Paczkomat (9 PLN)</label>
+        <label class="radio-row"><input type="radio" name="ship" value="odbior"> Odbiór osobisty (0 PLN)</label>
+      </div>
+
+      <button class="checkout-btn" id="goCheckout">Przejdź do kasy</button>
+    </div>
+  </aside>
+
+  <!-- Checkout section -->
+  <section class="checkout" id="checkoutSection" style="display:none">
+    <h2>Kasa</h2>
+
+    <div id="orderSummarySmall" class="note"></div>
+
+    <form id="checkoutForm">
+      <div class="form-row">
+        <input id="customerName" type="text" placeholder="Imię i nazwisko (min 3 znaki)" required>
+        <input id="customerEmail" type="email" placeholder="E-mail" required>
+      </div>
+
+      <div class="form-row">
+        <input id="addr" type="text" placeholder="Adres dostawy" required>
+      </div>
+
+      <div class="form-row">
+        <label style="display:flex;align-items:center;gap:8px">
+          <input type="radio" name="pay" value="karta" required> Karta płatnicza
+        </label>
+        <label style="display:flex;align-items:center;gap:8px">
+          <input type="radio" name="pay" value="blik"> BLIK
+        </label>
+        <label style="display:flex;align-items:center;gap:8px">
+          <input type="radio" name="pay" value="paypal"> PayPal
+        </label>
+      </div>
+
+      <div id="cardFields" style="display:none; margin-bottom:8px">
+        <input id="cardNumber" type="text" placeholder="Numer karty (16 cyfr)" inputmode="numeric" maxlength="19">
+        <div class="form-row">
+          <input id="cardExp" type="text" placeholder="MM/RR" maxlength="5">
+          <input id="cardCvv" type="text" placeholder="CVV (3 cyfry)" maxlength="3">
+        </div>
+      </div>
+
+      <div class="note" id="validationNote" style="color:var(--accent-2)"></div>
+
+      <div style="display:flex;gap:8px">
+        <button class="btn" type="submit">Złóż zamówienie</button>
+        <button type="button" class="icon-btn" id="cancelCheckout">Anuluj</button>
+      </div>
+    </form>
+  </section>
+  
+<script>
+/* ========== STATE ========== */
+let cart = JSON.parse(localStorage.getItem('cart')||'[]'); // zapamiętanie koszyka
+let discount = { code:null, pct:0 };
+
+/* ========== DOM ========== */
+const cartCountEl = document.getElementById('cartCount');
+const cartItemsEl = document.getElementById('cartItems');
+const subtotalEl = document.getElementById('subtotal');
+const shippingEl = document.getElementById('shipping');
+const grandTotalEl = document.getElementById('grandTotal');
+const modal = document.getElementById('modal');
+const topOpenCartBtn = document.getElementById('openCartBtn');
+const cartPanel = document.getElementById('cart');
+const applyDiscountBtn = document.getElementById('applyDiscount');
+const discountInput = document.getElementById('discountCode');
+const discountNote = document.getElementById('discountNote');
+const shipRadios = document.getElementsByName('ship');
+const goCheckoutBtn = document.getElementById('goCheckout');
+const checkoutSection = document.getElementById('checkoutSection');
+const orderSummarySmall = document.getElementById('orderSummarySmall');
+const checkoutForm = document.getElementById('checkoutForm');
+const cardFields = document.getElementById('cardFields');
+const darkToggle = document.getElementById('darkToggle');
+const searchInput = document.getElementById('search');
+const sortSelect = document.getElementById('sort');
+
+/* Initial UI setup */
+renderCart();
+updateCartBadge();
+restoreTheme();
+
+/* ========== EVENTS: add to cart, modal, bounce ========== */
+document.querySelectorAll('.btn.add').forEach(btn=>{
+  btn.addEventListener('click', e=>{
+    const card = e.target.closest('.card');
+    const name = card.dataset.name;
+    const price = parseFloat(card.dataset.price);
+    const cat = card.dataset.cat || 'all';
+    cart.push({name,price,cat});
+    localStorage.setItem('cart', JSON.stringify(cart));
+    renderCart();
+    updateCartBadge();
+
+    // bounce animation
+    card.style.animation = 'bounce .45s ease';
+    setTimeout(()=> card.style.animation = '', 470);
+
+    // show modal confirmation
+    showModal(`${name} dodano do koszyka`);
+  });
+});
+
+function showModal(text){
+  modal.querySelector('#modal-text').textContent = text;
+  modal.classList.add('show');
+  setTimeout(()=> modal.classList.remove('show'), 1200);
+}
+
+/* ========== CART RENDER & LOGIC ========== */
+function renderCart(){
+  cartItemsEl.innerHTML = '';
+  if(cart.length===0) cartItemsEl.innerHTML = '<div class="note">Koszyk jest pusty</div>';
+  let subtotal = 0;
+  cart.forEach((it, idx)=>{
+    subtotal += it.price;
+    const row = document.createElement('div');
+    row.className = 'cart-row';
+    row.innerHTML = `<div>
+        <div style="font-weight:600">${it.name}</div>
+        <small>${it.price} PLN</small>
+      </div>
+      <div>
+        <button class="remove" onclick="removeFromCart(${idx})">Usuń</button>
+      </div>`;
+    cartItemsEl.appendChild(row);
+  });
+  subtotalEl.textContent = `${subtotal} PLN`;
+  updateShipping(); // sets shipping & grand total
+}
+
+function removeFromCart(i){
+  cart.splice(i,1);
+  localStorage.setItem('cart', JSON.stringify(cart));
+  renderCart();
+  updateCartBadge();
+}
+
+/* shipping costs & total */
+function getShippingCost(){
+  const sel = Array.from(shipRadios).find(r=>r.checked)?.value;
+  if(sel==='kurier') return 15;
+  if(sel==='paczkomat') return 9;
+  return 0;
+}
+function updateShipping(){
+  const subtotal = cart.reduce((s,i)=>s+i.price,0);
+  const shipping = getShippingCost();
+  shippingEl.textContent = `${shipping} PLN`;
+  // apply discount
+  const discountAmt = discount.pct ? Math.round(subtotal * (discount.pct/100)) : 0;
+  discountNote.textContent = discount.pct ? `Zastosowano kod ${discount.code}: -${discount.pct}% (${discountAmt} PLN)` : '';
+  const grand = subtotal - discountAmt + shipping;
+  grandTotalEl.textContent = `${grand} PLN`;
+}
+
+/* apply discount */
+applyDiscountBtn.addEventListener('click', ()=>{
+  const code = (discountInput.value||'').trim().toUpperCase();
+  if(!code){ discount = {code:null,pct:0}; updateShipping(); return alert('Wprowadź kod')}
+  if(code==='NIKE20'){
+    discount = {code:'NIKE20', pct:20};
+    alert('Kod NIKE20 zastosowany: -20%');
+  } else {
+    discount = {code:null, pct:0};
+    alert('Nieprawidłowy kod');
+  }
+  updateShipping();
+});
+
+/* shipping radio change updates totals immediately */
+Array.from(shipRadios).forEach(r=> r.addEventListener('change', updateShipping));
+
+/* open/close cart */
+topOpenCartBtn.addEventListener('click', ()=> {
+  cartPanel.classList.toggle('open');
+  cartPanel.setAttribute('aria-hidden', !cartPanel.classList.contains('open'));
+});
+/* also clicking cart badge area toggles (topbar cart btn is same) */
+
+/* go to checkout */
+goCheckoutBtn.addEventListener('click', ()=>{
+  if(cart.length === 0){ alert('Koszyk jest pusty'); return; }
+  // close cart, show checkout
+  cartPanel.classList.remove('open');
+  checkoutSection.style.display = '';
+  // fill small summary
+  let text = 'Zamówienie:\n';
+  cart.forEach(i=> text += `${i.name} - ${i.price} PLN\n`);
+  orderSummarySmall.textContent = text + `\nRazem: ${grandTotalEl.textContent}`;
+  window.scrollTo({top:document.getElementById('checkoutSection').offsetTop-20, behavior:'smooth'});
+});
+
+/* ========== CHECKOUT & VALIDATION ========== */
+checkoutForm.addEventListener('change', e=>{
+  // show card fields only when 'karta' selected
+  const pay = checkoutForm.querySelector('input[name="pay"]:checked')?.value;
+  cardFields.style.display = (pay==='karta') ? 'block' : 'none';
+});
+checkoutForm.addEventListener('submit', e=>{
+  e.preventDefault();
+  // simple validations
+  const name = document.getElementById('customerName').value.trim();
+  if(name.length < 3){ showValidation('Imię i nazwisko musi mieć co najmniej 3 znaki'); return; }
+  const email = document.getElementById('customerEmail').value.trim();
+  if(!email.includes('@')){ showValidation('Podaj prawidłowy e-mail'); return; }
+
+  const pay = checkoutForm.querySelector('input[name="pay"]:checked')?.value;
+  if(!pay){ showValidation('Wybierz metodę płatności'); return; }
+
+  if(pay === 'karta'){
+    const num = document.getElementById('cardNumber').value.replace(/\s+/g,'');
+    const exp = document.getElementById('cardExp').value.trim();
+    const cvv = document.getElementById('cardCvv').value.trim();
+    if(!/^\d{16}$/.test(num)){ showValidation('Numer karty musi mieć 16 cyfr'); return; }
+    if(!/^\d{2}\/\d{2}$/.test(exp)){ showValidation('Data ważności ma format MM/RR'); return; }
+    if(!/^\d{3}$/.test(cvv)){ showValidation('CVV to 3 cyfry'); return; }
+  }
+
+  // success
+  alert('Zamówienie przyjęte. Dziękujemy! 🎉');
+  // clear cart and UI
+  cart = [];
+  localStorage.setItem('cart', JSON.stringify(cart));
+  renderCart(); updateCartBadge();
+  checkoutForm.reset();
+  cardFields.style.display='none';
+  checkoutSection.style.display='none';
+});
+
+/* validation helper */
+function showValidation(msg){
+  const note = document.getElementById('validationNote');
+  note.textContent = msg;
+  setTimeout(()=> note.textContent = '', 3500);
+}
+
+/* ========== SEARCH & SORT ========== */
+searchInput.addEventListener('input', ()=>{
+  const q = searchInput.value.trim().toLowerCase();
+  document.querySelectorAll('.card').forEach(card=>{
+    const name = card.dataset.name.toLowerCase();
+    const cat = (card.dataset.cat||'').toLowerCase();
+    card.style.display = (name.includes(q) || cat.includes(q)) ? 'flex' : 'none';
+  });
+});
+sortSelect.addEventListener('change', ()=>{
+  const val = sortSelect.value;
+  const grid = document.getElementById('products');
+  const cards = Array.from(grid.querySelectorAll('.card'));
+  if(val==='default'){ grid.innerHTML=''; cards.forEach(c=>grid.appendChild(c)); return; }
+  let sorted = cards.slice();
+  if(val==='price-asc') sorted.sort((a,b)=> a.dataset.price - b.dataset.price);
+  else if(val==='price-desc') sorted.sort((a,b)=> b.dataset.price - a.dataset.price);
+  else if(val==='popularity') sorted.sort((a,b)=> b.dataset.pop - a.dataset.pop);
+  grid.innerHTML='';
+  sorted.forEach(c=> grid.appendChild(c));
+});
+
+/* ========== CART COUNT sticky badge ========== */
+function updateCartBadge(){
+  cartCountEl.textContent = cart.length;
+}
+
+/* ========== THEME (dark mode) ========== */
+darkToggle.addEventListener('click', ()=>{
+  document.body.classList.toggle('dark');
+  localStorage.setItem('theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+});
+function restoreTheme(){
+  const t = localStorage.getItem('theme') || 'light';
+  if(t==='dark') document.body.classList.add('dark');
+}
+
+/* product details placeholder */
+function showDetails(e){
+  const name = e.currentTarget.dataset.name || e.target.dataset.name;
+  alert('Szczegóły produktu: ' + name + '\n(Tu możesz rozbudować opis, rozmiary, warianty itp.)');
+}
+
+/* expose remove function to global for inline onclick */
+window.removeFromCart = removeFromCart;
+
+/* initial totals & shipping */
+updateShipping();
+renderCart();
+updateCartBadge();
+
+</script>
+</body>
+</html>
